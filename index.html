@@ -13,14 +13,16 @@
 
 <!-- 1. CAPA -->
 <section class="slide cover">
+  <div class="cover-logo"><div class="logo-card a" style="--i:0"><img src="logo-ifpb.png" alt="Instituto Federal da Paraíba"></div></div>
   <div class="cover-face" id="coverFace"></div>
   <div class="cover-text">
-    <div class="logo-card a" style="--i:0"><img src="logo-ifpb.png" alt="Instituto Federal da Paraíba"></div>
     <p class="tag a" style="--i:0">Campus Campina Grande · Bacharelado em Engenharia de Computação</p>
     <h1 class="a" style="--i:1">Vaso inteligente<br><em>estilo Tamagotchi</em></h1>
     <h2 class="a" style="--i:2">ESP32-C3 · rega automática · interface afetiva · condicionamento analógico de energia</h2>
-    <p class="author a" style="--i:3">Disraeli Michelangelo Rafael da Costa Filho</p>
-    <p class="hint a" style="--i:4">Use ← → ou clique nos botões · F = tela cheia</p>
+    <div class="authors a" style="--i:3">
+      <span>👤 Disraeli Michelangelo Rafael da Costa Filho</span>
+      <span>👤 José Ruan Serafim de Brito</span>
+    </div>
   </div>
 </section>
 
@@ -67,7 +69,7 @@
 <section class="slide">
   <h3 class="title a" style="--i:0"><span class="num">02</span> Trabalhos relacionados</h3>
   <table class="tbl a" style="--i:1">
-    <thead><tr><th>Trabalho</th><th>Rosto no vaso</th><th>Rega</th><th>Histórico</th><th>Trata transitórios</th></tr></thead>
+    <thead><tr><th>Trabalho</th><th>Rosto no vaso</th><th>Rega</th><th>Guarda os dados</th><th>Evita picos de energia da bomba</th></tr></thead>
     <tbody>
       <tr><td>Lins et al. (2026)</td><td class="no">Não</td><td class="no">Não</td><td>Mensagens</td><td class="no">Não</td></tr>
       <tr><td>Borges e Ferreira (2025)</td><td>OLED</td><td class="yes">Sim</td><td>ThingSpeak</td><td class="mid">Não relatado</td></tr>
@@ -78,7 +80,7 @@
       <tr class="me"><td>Este trabalho</td><td>TFT redondo</td><td class="yes">Sim</td><td>Previsto</td><td>Estágio analógico</td></tr>
     </tbody>
   </table>
-  <p class="note a" style="--i:3">Nenhum reúne <b>personagem animado</b> + <b>rega com proteções</b> + <b>tratamento dos transitórios da bomba</b>.</p>
+  <p class="note a" style="--i:3">Nenhum reúne <b>personagem animado</b> + <b>rega com proteções</b> + <b>proteção contra os picos de energia da bomba</b>.</p>
 </section>
 
 <!-- 4. ARQUITETURA -->
@@ -216,8 +218,8 @@
   <div class="split">
     <div class="a" style="--i:1">
       <div class="toggle" id="capToggle">
-        <button class="on" data-cap="0">Sem estágio analógico</button>
-        <button data-cap="1">Com C1 + C4</button>
+        <button class="on" data-cap="0">Sem proteção</button>
+        <button data-cap="1">Com os 2 capacitores (C1 + C4)</button>
       </div>
       <canvas id="scope" width="560" height="300"></canvas>
       <p class="mini">Ilustração conceitual — a tensão não foi medida com osciloscópio.</p>
@@ -238,17 +240,18 @@
   <h3 class="title a" style="--i:0"><span class="num">08</span> A solução: dois capacitores</h3>
   <div class="split">
     <div>
+      <p class="rule a" style="--i:1">💧 Pense num <b>reservatório de água</b>: quando a bomba parte e puxa energia de repente, o capacitor solta a energia guardada e a tensão não despenca.</p>
       <div class="eq a" style="--i:1">ΔV = <span class="frac"><span>I · Δt</span><span>C</span></span></div>
-      <p class="mini a" style="--i:2">Estimativa: I = 0,5 A durante Δt = 1 ms. Escolha C1:</p>
+      <p class="mini a" style="--i:2">ΔV = queda de tensão · I = corrente · Δt = tempo · C = capacitor.<br>Quanto maior o capacitor, menor a queda. Teste: I = 0,5 A durante Δt = 1 ms. Escolha C1:</p>
       <div class="chips a" style="--i:2" id="capChips">
         <button data-c="220">220 µF</button><button data-c="470">470 µF</button><button data-c="680">680 µF</button><button class="on" data-c="1000">1000 µF</button>
       </div>
       <div class="gauge a" style="--i:3"><div class="gauge-fill" id="gFill"></div></div>
-      <div class="gauge-val"><b id="dv">0,50</b> V de queda estimada</div>
+      <div class="gauge-val"><b id="dv">0,50</b> V de queda de tensão estimada</div>
     </div>
     <div class="caps a" style="--i:3">
-      <div class="cap"><b>C1</b><div><h4>1000 µF</h4><p>Entre 5 V e GND, junto ao relé. Reserva de carga para a partida da bomba.</p></div></div>
-      <div class="cap"><b>C4</b><div><h4>470 µF</h4><p>Entre 3,3 V e GND, junto ao display. Mantém a imagem estável.</p></div></div>
+      <div class="cap"><b>C1</b><div><h4>1000 µF</h4><p>Fica na alimentação da bomba. É a <b>"bateria de reserva"</b> que dá o tranco de energia na partida, sem tirar do resto do circuito.</p></div></div>
+      <div class="cap"><b>C4</b><div><h4>470 µF</h4><p>Fica ao lado da tela. Funciona como um <b>"amortecedor"</b>: mesmo se a energia oscilar, o rosto do vaso continua nítido.</p></div></div>
     </div>
   </div>
 </section>
@@ -256,23 +259,27 @@
 <!-- 10. RESULTADOS ESTABILIDADE -->
 <section class="slide" data-init="bars">
   <h3 class="title a" style="--i:0"><span class="num">09</span> Resultado: 20 acionamentos da bomba</h3>
-  <div class="bars a" style="--i:1">
-    <div class="bar-group">
-      <h4>Falhas no display</h4>
-      <div class="row"><span>Sem estágio</span><div class="track"><div class="fill red" data-w="100"></div></div><b data-count="20">0</b></div>
-      <div class="row"><span>Com C1 + C4</span><div class="track"><div class="fill green" data-w="10"></div></div><b data-count="2">0</b></div>
+  <div class="res-grid">
+    <div class="res-card a" style="--i:1">
+      <h4>🖥️ Falhas no display</h4>
+      <p class="res-sub">de 20 acionamentos da bomba</p>
+      <div class="bar-group">
+        <div class="row"><span>😵 Sem proteção</span><div class="track"><div class="fill red" data-w="100"></div></div><b data-count="20">0</b></div>
+        <div class="row"><span>😊 Com os 2 capacitores</span><div class="track"><div class="fill green" data-w="10"></div></div><b data-count="2">0</b></div>
+      </div>
+      <div class="kpi-inline"><b data-count="90" data-suffix="%">0</b><span>menos falhas<br>(100% → 10%)</span></div>
     </div>
-    <div class="bar-group">
-      <h4>Falhas que exigiram reinício</h4>
-      <div class="row"><span>Sem estágio</span><div class="track"><div class="fill red" data-w="90"></div></div><b data-count="18">0</b></div>
-      <div class="row"><span>Com C1 + C4</span><div class="track"><div class="fill green" data-w="5"></div></div><b data-count="1">0</b></div>
+    <div class="res-card a" style="--i:2">
+      <h4>🔄 Falhas que exigiram reinício</h4>
+      <p class="res-sub">de 20 acionamentos da bomba</p>
+      <div class="bar-group">
+        <div class="row"><span>😵 Sem proteção</span><div class="track"><div class="fill red" data-w="90"></div></div><b data-count="18">0</b></div>
+        <div class="row"><span>😊 Com os 2 capacitores</span><div class="track"><div class="fill green" data-w="5"></div></div><b data-count="1">0</b></div>
+      </div>
+      <div class="kpi-inline"><b data-count="94" data-prefix="≈" data-suffix="%">0</b><span>menos reinícios<br>(18 → 1)</span></div>
     </div>
   </div>
-  <div class="kpis">
-    <div class="kpi a" style="--i:3"><b data-count="90" data-suffix="%">0</b><span>menos falhas<br>(100% → 10%)</span></div>
-    <div class="kpi a" style="--i:4"><b data-count="94" data-prefix="≈" data-suffix="%">0</b><span>menos reinícios<br>(18 → 1)</span></div>
-  </div>
-  <p class="note a" style="--i:5">Somente os 2 eletrolíticos · alimentação USB do PC (pior caso).</p>
+  <p class="note a" style="--i:5">Somente os 2 capacitores eletrolíticos · alimentação USB do PC (pior caso).</p>
 </section>
 
 <!-- 11. DESEMPENHO E CUSTO -->
@@ -304,39 +311,43 @@
 <!-- 12. LIMITACOES E FUTURO -->
 <section class="slide">
   <h3 class="title a" style="--i:0"><span class="num">11</span> Limitações e próximos passos</h3>
-  <div class="split">
-    <div class="a" style="--i:1">
-      <h4 class="sub">Limitações</h4>
-      <ul class="bul">
-        <li>Sem medição com osciloscópio</li>
-        <li>20 acionamentos por condição, USB de PC</li>
-        <li>Calibração no ar/água, não no solo do vaso</li>
-        <li>Reservatório vazio inferido (sem sensor de nível)</li>
-      </ul>
+  <div class="lf">
+    <div class="lf-col warn a" style="--i:1">
+      <h4>⚠️ Limitações</h4>
+      <div class="lf-item"><span>🔌</span><p>Testes feitos <b>somente com alimentação USB</b> do computador</p></div>
+      <div class="lf-item"><span>🔁</span><p>Apenas <b>20 acionamentos</b> da bomba por condição</p></div>
+      <div class="lf-item"><span>🧪</span><p>Calibração no ar/água, <b>não no solo</b> do vaso</p></div>
+      <div class="lf-item"><span>🪣</span><p>Reservatório vazio <b>inferido</b> (sem sensor de nível)</p></div>
     </div>
-    <div class="a" style="--i:2">
-      <h4 class="sub">Trabalhos futuros</h4>
-      <ul class="check">
-        
-        <li>Medir corrente de partida e tensão no barramento (osciloscópio)</li>
-        <li>MOSFET com PWM · sensor de nível boia</li>
-        <li>Banco de dados + página web</li>
-        <li>Estrutura 3D estanque · bateria</li>
-        <li>Avaliação com usuários (SUS)</li>
-      </ul>
+    <div class="lf-col next a" style="--i:2">
+      <h4>🚀 Trabalhos futuros</h4>
+      <div class="lf-item"><span>🔬</span><p>Medir <b>corrente de partida</b> e tensão com osciloscópio</p></div>
+      <div class="lf-item"><span>🛟</span><p><b>MOSFET com PWM</b> e sensor de nível com boia</p></div>
+      <div class="lf-item"><span>🌐</span><p><b>Banco de dados</b> e página web</p></div>
+      <div class="lf-item"><span>🔋</span><p>Estrutura 3D estanque e <b>bateria</b></p></div>
+      <div class="lf-item"><span>👥</span><p>Avaliação com <b>usuários</b></p></div>
     </div>
   </div>
 </section>
 
 <!-- 13. CONCLUSAO -->
 <section class="slide end">
-  <div class="cover-face" id="endFace"></div>
-  <h3 class="title a" style="--i:0">Conclusão</h3>
-  <p class="concl a" style="--i:1">Interface afetiva, rega autônoma e operação eletricamente estável <b>cabem em um dispositivo de baixo custo</b>.</p>
+  <div class="end-head">
+    <div class="cover-face" id="endFace"></div>
+    <div>
+      <h3 class="title a" style="--i:0"><span class="num">12</span> Conclusão</h3>
+      <p class="concl a" style="--i:1">Interface afetiva, rega autônoma e operação eletricamente estável <b>cabem em um dispositivo de baixo custo</b>.</p>
+    </div>
+  </div>
+  <div class="pillars">
+    <div class="pillar a" style="--i:2"><span>😊</span><h4>Afetivo</h4><p>Personagem que mostra o humor da planta</p></div>
+    <div class="pillar a" style="--i:3"><span>💧</span><h4>Autônomo</h4><p>Rega sozinho, com proteções</p></div>
+    <div class="pillar a" style="--i:4"><span>⚡</span><h4>Estável</h4><p>Dois capacitores seguram o display</p></div>
+  </div>
   <div class="kpis">
-    <div class="kpi a" style="--i:2"><b>100% → 10%</b><span>falhas no display</span></div>
-    <div class="kpi a" style="--i:3"><b>R$ 180</b><span>custo estimado</span></div>
-    <div class="kpi a" style="--i:4"><b>80%</b><span>alvo de rega atingido</span></div>
+    <div class="kpi a" style="--i:5"><b>100% → 10%</b><span>falhas no display</span></div>
+    <div class="kpi a" style="--i:6"><b>R$ 180</b><span>custo estimado</span></div>
+    <div class="kpi a" style="--i:7"><b>80%</b><span>alvo de rega atingido</span></div>
   </div>
 </section>
 
@@ -345,7 +356,6 @@
   <div class="cover-face a" id="thanksFace" style="--i:0"></div>
   <h2 class="thanks-big a" style="--i:1">Obrigado!</h2>
   <p class="thanks a" style="--i:2">Perguntas? 🌱</p>
-  <p class="author a" style="--i:3">Disraeli Michelangelo Rafael da Costa Filho · IFPB, Campus Campina Grande</p>
 </section>
 
 <!-- 14. REFERENCIAS -->
