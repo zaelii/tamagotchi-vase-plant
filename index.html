@@ -1,0 +1,385 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaso inteligente estilo Tamagotchi com ESP32-C3</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg"><span></span><span></span><span></span></div>
+<div id="viewport">
+<main id="stage">
+
+<!-- 1. CAPA -->
+<section class="slide cover">
+  <div class="cover-face" id="coverFace"></div>
+  <div class="cover-text">
+    <div class="logo-card a" style="--i:0"><img src="logo-ifpb.png" alt="Instituto Federal da Paraíba"></div>
+    <p class="tag a" style="--i:0">Campus Campina Grande · Bacharelado em Engenharia de Computação</p>
+    <h1 class="a" style="--i:1">Vaso inteligente<br><em>estilo Tamagotchi</em></h1>
+    <h2 class="a" style="--i:2">ESP32-C3 · rega automática · interface afetiva · condicionamento analógico de energia</h2>
+    <p class="author a" style="--i:3">Disraeli Michelangelo Rafael da Costa Filho</p>
+    <p class="hint a" style="--i:4">Use ← → ou clique nos botões · F = tela cheia</p>
+  </div>
+</section>
+
+<!-- 2. PROBLEMA -->
+<section class="slide">
+  <h3 class="title a" style="--i:0"><span class="num">01</span> O problema</h3>
+  <div class="grid3">
+    <div class="card a" style="--i:1"><div class="icon">🥀</div><h4>Plantas morrem</h4><p>Por falta ou excesso de rega. O cuidado é uma tarefa monótona, sem retorno imediato.</p></div>
+    <div class="card a" style="--i:2"><div class="icon">💸</div><h4>Vasos interativos são caros</h4><p>Importados, como o Plantagotchi, custam no Brasil:</p>
+      <div class="big"><span data-count="300" data-prefix="R$ ">0</span> – <span data-count="900" data-prefix="R$ ">0</span></div></div>
+    <div class="card a" style="--i:3"><div class="icon">⚡</div><h4>Lacuna técnica</h4><p>A partida da bomba derruba a tensão e <b>corrompe a imagem do display</b>. Poucos trabalhos tratam disso.</p></div>
+  </div>
+  <p class="quote a" style="--i:5">“É possível construir, com componentes de baixo custo, um vaso interativo que <b>engaje</b>, <b>regue sozinho</b> e seja <b>eletricamente estável</b>?”</p>
+</section>
+
+<!-- 2b. CONTEXTO: CULTIVO DOMESTICO -->
+<section class="slide">
+  <h3 class="title a" style="--i:0"><span class="num"></span> O desafio de cuidar de plantas em casa</h3>
+  <div class="grid3">
+    <div class="card a" style="--i:1"><div class="icon">🪴</div><h4>Cada planta é diferente</h4><p>A água certa varia com a <b>espécie</b>, o <b>tamanho do vaso</b> e as <b>condições do ambiente</b>.</p></div>
+    <div class="card a" style="--i:2"><div class="icon">🤔</div><h4>A rotina atrapalha</h4><p>É comum <b>esquecer de regar</b>, <b>regar demais</b> ou não perceber que o local está quente ou seco.</p></div>
+    <div class="card a" style="--i:3"><div class="icon">😴</div><h4>Falta engajamento</h4><p>Sem retorno imediato, o cuidado vira tarefa monótona e favorece o <b>abandono</b> do cultivo.</p></div>
+  </div>
+  <div class="zones a" style="--i:4">
+    <div class="zone-bar"><span class="z dry">Seca</span><span class="z ok">Ideal</span><span class="z wet">Encharcada</span><i class="zone-marker">🌱</i></div>
+    <p class="mini center">O ponto certo é estreito: tanto a falta quanto o excesso de água matam a planta.</p>
+  </div>
+</section>
+
+<!-- 2c. COMO O VASO AJUDA -->
+<section class="slide">
+  <h3 class="title a" style="--i:0"><span class="num"></span> Como o meu vaso ajuda</h3>
+  <div class="help">
+    <div class="hrow a" style="--i:1"><span class="p">😓 Esqueço de regar</span><i>➜</i><span class="s">💧 Rega automática quando a umidade cai abaixo de <b>30%</b>, até <b>80%</b></span></div>
+    <div class="hrow a" style="--i:2"><span class="p">🌊 Rego demais</span><i>➜</i><span class="s">🛑 Acima de 80% a rega é <b>bloqueada</b> e o vaso avisa “Água demais!”</span></div>
+    <div class="hrow a" style="--i:3"><span class="p">🌡️ Não sei se está quente</span><i>➜</i><span class="s">📟 DHT11 mostra <b>temperatura e umidade do ar</b> no display</span></div>
+    <div class="hrow a" style="--i:4"><span class="p">🥱 Cuidar é monótono</span><i>➜</i><span class="s">😊 Um <b>personagem</b> expressa o humor da planta, sem ler números</span></div>
+    <div class="hrow a" style="--i:5"><span class="p">🪣 Acabou a água?</span><i>➜</i><span class="s">❓ Após 5 pulsos sem efeito, bloqueia a bomba e mostra “Sem água?”</span></div>
+    <div class="hrow a" style="--i:6"><span class="p">💸 Produtos custam R$ 300–900</span><i>➜</i><span class="s">💰 Protótipo estimado em <b>R$ 180</b></span></div>
+  </div>
+</section>
+
+<!-- 3. TRABALHOS RELACIONADOS -->
+<section class="slide">
+  <h3 class="title a" style="--i:0"><span class="num">02</span> Trabalhos relacionados</h3>
+  <table class="tbl a" style="--i:1">
+    <thead><tr><th>Trabalho</th><th>Rosto no vaso</th><th>Rega</th><th>Histórico</th><th>Trata transitórios</th></tr></thead>
+    <tbody>
+      <tr><td>Lins et al. (2026)</td><td class="no">Não</td><td class="no">Não</td><td>Mensagens</td><td class="no">Não</td></tr>
+      <tr><td>Borges e Ferreira (2025)</td><td>OLED</td><td class="yes">Sim</td><td>ThingSpeak</td><td class="mid">Não relatado</td></tr>
+      <tr><td>Silva et al. (2023)</td><td>OLED</td><td class="yes">Sim</td><td class="no">Não</td><td class="mid">Não relatado</td></tr>
+      <tr><td>Poiani (2022)</td><td class="no">Não</td><td class="yes">Sim</td><td>Blynk</td><td class="mid">Não relatado</td></tr>
+      <tr><td>Arvatti et al. (2026)</td><td class="no">Não</td><td class="yes">Sim</td><td class="yes">Sim</td><td>Filtragem</td></tr>
+      <tr><td>Novak (2025)</td><td class="no">Não</td><td class="yes">Sim</td><td class="yes">Sim</td><td>Isolamento por relé</td></tr>
+      <tr class="me"><td>Este trabalho</td><td>TFT redondo</td><td class="yes">Sim</td><td>Previsto</td><td>Estágio analógico</td></tr>
+    </tbody>
+  </table>
+  <p class="note a" style="--i:3">Nenhum reúne <b>personagem animado</b> + <b>rega com proteções</b> + <b>tratamento dos transitórios da bomba</b>.</p>
+</section>
+
+<!-- 4. ARQUITETURA -->
+<section class="slide">
+  <h3 class="title a" style="--i:0"><span class="num">03</span> Arquitetura em 5 subsistemas</h3>
+  <div class="arch">
+    <svg class="wires" viewBox="0 0 1100 380" preserveAspectRatio="none">
+      <path d="M200 70 H 330" /><path d="M570 70 H 710" /><path d="M450 120 V 150" /><path d="M570 190 H 710" />
+      <path d="M200 320 H 330" /><path d="M570 320 H 880 V 250" /><path d="M450 250 V 290" class="dash"/>
+      <circle class="dot" r="6"><animateMotion dur="2.2s" repeatCount="indefinite" path="M200 70 H 330"/></circle>
+      <circle class="dot" r="6"><animateMotion dur="2.2s" begin="0.5s" repeatCount="indefinite" path="M570 70 H 710"/></circle>
+      <circle class="dot" r="6"><animateMotion dur="2.2s" begin="1s" repeatCount="indefinite" path="M570 190 H 710"/></circle>
+      <circle class="dot pw" r="6"><animateMotion dur="3s" repeatCount="indefinite" path="M200 320 H 330"/></circle>
+      <circle class="dot pw" r="6"><animateMotion dur="3s" begin="1s" repeatCount="indefinite" path="M570 320 H 880 V 250"/></circle>
+    </svg>
+    <div class="node a" style="--i:1;left:0;top:30px"><b>Sensores</b><small>solo GPIO0 · DHT11 GPIO4</small></div>
+    <div class="node main a" style="--i:2;left:330px;top:30px"><b>ESP32-C3</b><small>média de 32 amostras<br>calibração</small></div>
+    <div class="node a" style="--i:3;left:330px;top:150px"><b>Controle de rega</b><small>3 s · espera 1 min</small></div>
+    <div class="node a" style="--i:4;left:710px;top:30px"><b>Relé + minibomba</b><small>GPIO3 · 5 V</small></div>
+    <div class="node a" style="--i:5;left:710px;top:150px"><b>Display GC9A01</b><small>SPI · 240×240 · 6 humores</small></div>
+    <div class="node a" style="--i:6;left:0;top:280px"><b>Fonte 5 V</b><small>USB-C · 2 A</small></div>
+    <div class="node pw a" style="--i:7;left:330px;top:280px"><b>Estágio analógico</b><small>C1 (1000 µF) e C4 (470 µF)</small></div>
+    <div class="node ghost a" style="--i:8;left:710px;top:280px;display:none"></div>
+  </div>
+  <p class="note a" style="--i:9">Malha fechada: <b>mede → decide → rega → expressa</b>. Envio à web previsto para versão futura.</p>
+</section>
+
+<!-- 5. HARDWARE -->
+<section class="slide">
+  <h3 class="title a" style="--i:0"><span class="num">04</span> Hardware e decisões de projeto</h3>
+  <div class="hw a" style="--i:1">
+  <svg viewBox="0 0 900 340">
+    <!-- fios -->
+    <g class="wire sig"><path d="M220 50H340"/><path d="M220 170H340"/><path d="M220 290H340"/>
+      <path d="M560 100H733"/><path d="M560 135H707"/><path d="M560 170H700"/><path d="M560 205H707"/><path d="M560 240H733"/></g>
+    <path class="wire pwr" d="M100 290H70"/>
+    <!-- rótulos dos pinos -->
+    <g class="pinlbl"><text x="228" y="42">GPIO0 · ADC1</text><text x="228" y="162">GPIO4</text><text x="228" y="282">GPIO3</text>
+      <text x="570" y="94">GPIO6 · SCL</text><text x="570" y="129">GPIO7 · SDA</text><text x="570" y="164">GPIO20 · RES</text><text x="570" y="199">GPIO5 · DC</text><text x="570" y="234">GPIO10 · CS</text></g>
+    <!-- placa -->
+    <g class="board">
+      <rect x="340" y="10" width="220" height="320" rx="16" fill="#0f5e6b" stroke="#22d3ee" stroke-width="3"/>
+      <rect x="400" y="110" width="100" height="100" rx="8" fill="#0b1a14" stroke="#4ade80" stroke-width="2"/>
+      <text x="450" y="155" text-anchor="middle" fill="#4ade80" font-size="16" font-weight="700">ESP32</text>
+      <text x="450" y="178" text-anchor="middle" fill="#4ade80" font-size="16" font-weight="700">-C3</text>
+      <rect x="425" y="322" width="50" height="16" rx="4" fill="#cbd5e1"/>
+      <text x="450" y="60" text-anchor="middle" fill="#ecfdf5" font-size="14" font-weight="700">SuperMini</text>
+      <text x="450" y="80" text-anchor="middle" fill="#a5f3fc" font-size="12">USB-C · 5 V</text>
+      <g fill="#facc15"><circle cx="340" cy="50" r="5"/><circle cx="340" cy="170" r="5"/><circle cx="340" cy="290" r="5"/>
+      <circle cx="560" cy="100" r="5"/><circle cx="560" cy="135" r="5"/><circle cx="560" cy="170" r="5"/><circle cx="560" cy="205" r="5"/><circle cx="560" cy="240" r="5"/></g>
+    </g>
+    <!-- sensor capacitivo -->
+    <g class="comp"><rect x="130" y="5" width="60" height="85" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+      <rect x="140" y="12" width="40" height="55" rx="3" fill="#0f766e"/><path d="M148 20V60M160 20V60M172 20V60" stroke="#99f6e4" stroke-width="3"/>
+      <rect x="150" y="70" width="20" height="14" fill="#facc15"/><text x="160" y="100" text-anchor="middle" fill="#9fc7b3" font-size="0"> </text></g>
+    <text class="cname" x="110" y="30" text-anchor="end">Sensor</text><text class="cname sub" x="110" y="48" text-anchor="end">capacitivo</text><text class="cname sub" x="110" y="64" text-anchor="end">de solo</text>
+    <!-- DHT11 -->
+    <g class="comp"><rect x="140" y="125" width="50" height="75" rx="6" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+      <g fill="#0c4a6e"><circle cx="152" cy="140" r="3"/><circle cx="165" cy="140" r="3"/><circle cx="178" cy="140" r="3"/><circle cx="152" cy="153" r="3"/><circle cx="165" cy="153" r="3"/><circle cx="178" cy="153" r="3"/><circle cx="152" cy="166" r="3"/><circle cx="165" cy="166" r="3"/><circle cx="178" cy="166" r="3"/></g>
+      <text x="165" y="190" text-anchor="middle" fill="#0c4a6e" font-size="11" font-weight="700">DHT11</text></g>
+    <text class="cname" x="130" y="158" text-anchor="end">Temp. e</text><text class="cname sub" x="130" y="176" text-anchor="end">umidade do ar</text>
+    <!-- relé -->
+    <g class="comp"><rect x="100" y="250" width="120" height="80" rx="8" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+      <rect x="125" y="260" width="45" height="38" rx="4" fill="#38bdf8"/><text x="147" y="284" text-anchor="middle" fill="#0c4a6e" font-size="11" font-weight="700">RELÉ</text>
+      <rect x="180" y="300" width="32" height="22" rx="3" fill="#22c55e"/><circle cx="110" cy="262" r="5" fill="#ef4444" class="led"/></g>
+    <!-- bomba -->
+    <g class="comp pump"><rect x="0" y="265" width="68" height="50" rx="10" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="34" cy="290" r="13" fill="#0ea5e9"/><path d="M12 262V235M12 235H40" stroke="#38bdf8" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle class="drop" cx="40" cy="244" r="3" fill="#22d3ee"/></g>
+    <text class="cname sub" x="34" y="335" text-anchor="middle">Minibomba 5 V</text>
+    <!-- display -->
+    <g class="comp"><circle cx="790" cy="170" r="92" fill="#111827" stroke="#334155" stroke-width="8"/>
+      <circle cx="790" cy="170" r="80" fill="#050b08"/><circle cx="790" cy="170" r="78" fill="none" stroke="#4ade80" stroke-width="6" stroke-dasharray="330 500" transform="rotate(135 790 170)" stroke-linecap="round"/>
+      <ellipse cx="765" cy="150" rx="9" ry="10" fill="#e8fff1"/><ellipse cx="815" cy="150" rx="9" ry="10" fill="#e8fff1"/><path d="M762 185Q790 208 818 185" fill="none" stroke="#e8fff1" stroke-width="5" stroke-linecap="round"/>
+      <text x="790" y="222" text-anchor="middle" fill="#e8fff1" font-size="14" font-weight="700">77%</text></g>
+    <text class="cname" x="790" y="285" text-anchor="middle">Display TFT GC9A01</text><text class="cname sub" x="790" y="303" text-anchor="middle">1,28" · SPI · 240×240</text>
+  </svg>
+  </div>
+  <div class="decs">
+    <div class="dec a" style="--i:2"><b>1</b><p>Sensor em <b>3,3 V</b>: a saída nunca passa da faixa do ADC.</p></div>
+    <div class="dec a" style="--i:3"><b>2</b><p>GPIO2, 8 e 9 <b>livres</b>: definem o modo de boot.</p></div>
+    <div class="dec a" style="--i:4"><b>3</b><p>Relé ativo em nível baixo: pino em <b>alta impedância</b> o desliga.</p></div>
+  </div>
+</section>
+
+<!-- 6. MAQUINA DE ESTADOS INTERATIVA -->
+<section class="slide" data-init="face">
+  <h3 class="title a" style="--i:0"><span class="num">05</span> A planta tem humor — experimente!</h3>
+  <div class="split face-demo">
+    <div class="face-wrap a" style="--i:1"><div id="demoFace"></div></div>
+    <div class="face-ctrl a" style="--i:2">
+      <label>Umidade do solo: <b id="humVal">77</b>%</label>
+      <input type="range" id="humRange" min="0" max="100" value="77">
+      <ul class="states">
+        <li data-s="sede"><i style="background:#ef4444"></i> &lt; 30% · Com sede → inicia rega</li>
+        <li data-s="neutro"><i style="background:#facc15"></i> 30–59% · Tudo bem</li>
+        <li data-s="feliz"><i style="background:#4ade80"></i> 60–80% · Feliz</li>
+        <li data-s="agua"><i style="background:#3b82f6"></i> &gt; 80% · Água demais! (rega bloqueada)</li>
+        <li data-s="bebendo"><i style="background:#22d3ee"></i> Regando · Bebendo…</li>
+      </ul>
+      <button class="btn" id="simWater">💧 Simular rega</button>
+      <p class="mini">Proteção: 5 pulsos sem efeito → “Sem água?” e bomba bloqueada.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. CICLO DE REGA -->
+<section class="slide" data-init="cycle">
+  <h3 class="title a" style="--i:0"><span class="num">06</span> Ciclo de rega medido</h3>
+  <div class="split">
+    <div class="a" style="--i:1">
+      <svg id="cycleChart" viewBox="0 0 520 320"></svg>
+      <button class="btn" id="replayCycle">↻ Repetir</button>
+    </div>
+    <div>
+      <table class="tbl small a" style="--i:2">
+        <thead><tr><th>mV</th><th>Umidade</th><th>Bomba</th></tr></thead>
+        <tbody>
+          <tr><td>2964</td><td>0%</td><td>Ligada</td></tr>
+          <tr><td>2228</td><td>26%</td><td>Ligada</td></tr>
+          <tr class="me"><td>2077</td><td>80%</td><td>Desliga no alvo</td></tr>
+          <tr><td>2095</td><td>77%</td><td>Desligada</td></tr>
+          <tr><td>2112</td><td>75%</td><td>Desligada</td></tr>
+        </tbody>
+      </table>
+      <p class="rule a" style="--i:3">⚙️ No código: a bomba <b>liga quando a umidade fica abaixo de 30%</b> e desliga ao atingir 80%.</p>
+      <p class="note left a" style="--i:4">Calibração: <b>2500 mV</b> = seco (0%) · <b>1980 mV</b> = saturado (100%).<br>Pulso de 3 s → espera 1 min → repete até 80%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. TRANSITORIOS -->
+<section class="slide" data-init="scope">
+  <h3 class="title a" style="--i:0"><span class="num">07</span> O vilão: a partida da bomba</h3>
+  <div class="split">
+    <div class="a" style="--i:1">
+      <div class="toggle" id="capToggle">
+        <button class="on" data-cap="0">Sem estágio analógico</button>
+        <button data-cap="1">Com C1 + C4</button>
+      </div>
+      <canvas id="scope" width="560" height="300"></canvas>
+      <p class="mini">Ilustração conceitual — a tensão não foi medida com osciloscópio.</p>
+    </div>
+    <div class="a" style="--i:2">
+      <div class="mini-display" id="miniDisp"><div class="md-face"></div><span id="mdStatus">OK</span></div>
+      <ul class="bul">
+        <li>Motor parado → pouca força contraeletromotriz → <b>pico de corrente</b></li>
+        <li>Fonte USB compartilhada → <b>queda de tensão</b></li>
+        <li>SPI do display falha → <b>imagem corrompida</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9. ESTAGIO ANALOGICO -->
+<section class="slide" data-init="eq">
+  <h3 class="title a" style="--i:0"><span class="num">08</span> A solução: dois capacitores</h3>
+  <div class="split">
+    <div>
+      <div class="eq a" style="--i:1">ΔV = <span class="frac"><span>I · Δt</span><span>C</span></span></div>
+      <p class="mini a" style="--i:2">Estimativa: I = 0,5 A durante Δt = 1 ms. Escolha C1:</p>
+      <div class="chips a" style="--i:2" id="capChips">
+        <button data-c="220">220 µF</button><button data-c="470">470 µF</button><button data-c="680">680 µF</button><button class="on" data-c="1000">1000 µF</button>
+      </div>
+      <div class="gauge a" style="--i:3"><div class="gauge-fill" id="gFill"></div></div>
+      <div class="gauge-val"><b id="dv">0,50</b> V de queda estimada</div>
+    </div>
+    <div class="caps a" style="--i:3">
+      <div class="cap"><b>C1</b><div><h4>1000 µF</h4><p>Entre 5 V e GND, junto ao relé. Reserva de carga para a partida da bomba.</p></div></div>
+      <div class="cap"><b>C4</b><div><h4>470 µF</h4><p>Entre 3,3 V e GND, junto ao display. Mantém a imagem estável.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. RESULTADOS ESTABILIDADE -->
+<section class="slide" data-init="bars">
+  <h3 class="title a" style="--i:0"><span class="num">09</span> Resultado: 20 acionamentos da bomba</h3>
+  <div class="bars a" style="--i:1">
+    <div class="bar-group">
+      <h4>Falhas no display</h4>
+      <div class="row"><span>Sem estágio</span><div class="track"><div class="fill red" data-w="100"></div></div><b data-count="20">0</b></div>
+      <div class="row"><span>Com C1 + C4</span><div class="track"><div class="fill green" data-w="10"></div></div><b data-count="2">0</b></div>
+    </div>
+    <div class="bar-group">
+      <h4>Falhas que exigiram reinício</h4>
+      <div class="row"><span>Sem estágio</span><div class="track"><div class="fill red" data-w="90"></div></div><b data-count="18">0</b></div>
+      <div class="row"><span>Com C1 + C4</span><div class="track"><div class="fill green" data-w="5"></div></div><b data-count="1">0</b></div>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi a" style="--i:3"><b data-count="90" data-suffix="%">0</b><span>menos falhas<br>(100% → 10%)</span></div>
+    <div class="kpi a" style="--i:4"><b data-count="94" data-prefix="≈" data-suffix="%">0</b><span>menos reinícios<br>(18 → 1)</span></div>
+  </div>
+  <p class="note a" style="--i:5">Somente os 2 eletrolíticos · alimentação USB do PC (pior caso).</p>
+</section>
+
+<!-- 11. DESEMPENHO E CUSTO -->
+<section class="slide" data-init="bars">
+  <h3 class="title a" style="--i:0"><span class="num">10</span> Desempenho e custo</h3>
+  <div class="grid3">
+    <div class="card a" style="--i:1"><div class="icon">⏱️</div><h4>Resposta da interface</h4><div class="big">≈ <span data-count="1" data-suffix=" s">0</span></div><p>Limite do protocolo: 2 s.</p></div>
+    <div class="card a" style="--i:2"><div class="icon">🕓</div><h4>Operação contínua</h4><div class="big">≈ <span data-count="4" data-suffix=" h">0</span></div><p>Sem travamentos espontâneos.</p></div>
+    <div class="card a" style="--i:3"><div class="icon">🎯</div><h4>Meta de rega</h4><div class="big"><span data-count="80" data-suffix="%">0</span></div><p>Bomba desligada exatamente no alvo.</p></div>
+  </div>
+  <div class="bars cost a" style="--i:4">
+    <div class="row"><span>Este protótipo</span><div class="track"><div class="fill green" data-w="20"></div></div><b data-count="180" data-prefix="R$ ">0</b></div>
+    <div class="row"><span>Comercial (mín.)</span><div class="track"><div class="fill amber" data-w="33"></div></div><b data-count="300" data-prefix="R$ ">0</b></div>
+    <div class="row"><span>Comercial (máx.)</span><div class="track"><div class="fill red" data-w="100"></div></div><b data-count="900" data-prefix="R$ ">0</b></div>
+  </div>
+  <p class="note a" style="--i:5">Menos de um terço do preço comercial (parte dos valores é estimada).</p>
+</section>
+
+<!-- 11b. SITE DE MONITORAMENTO -->
+<section class="slide site">
+  <h3 class="title a" style="--i:0"><span class="num"></span> Site para monitorar a planta</h3>
+  <div class="site-wrap a" style="--i:1">
+    <div class="browser"><span></span><span></span><span></span><em>vaso-tamagotchi / monitor</em></div>
+    <iframe src="monitor.html" title="Monitor do vaso"></iframe>
+  </div>
+  <p class="note a" style="--i:2">Protótipo de interface com dados <b>simulados</b>: rosto, umidade, temperatura, bomba, histórico e alertas. A ligação real via Wi-Fi do ESP32-C3 é trabalho futuro. <a href="monitor.html" target="_blank">Abrir em nova aba ↗</a></p>
+</section>
+
+<!-- 12. LIMITACOES E FUTURO -->
+<section class="slide">
+  <h3 class="title a" style="--i:0"><span class="num">11</span> Limitações e próximos passos</h3>
+  <div class="split">
+    <div class="a" style="--i:1">
+      <h4 class="sub">Limitações</h4>
+      <ul class="bul">
+        <li>Sem medição com osciloscópio</li>
+        <li>20 acionamentos por condição, USB de PC</li>
+        <li>Calibração no ar/água, não no solo do vaso</li>
+        <li>Reservatório vazio inferido (sem sensor de nível)</li>
+      </ul>
+    </div>
+    <div class="a" style="--i:2">
+      <h4 class="sub">Trabalhos futuros</h4>
+      <ul class="check">
+        
+        <li>Medir corrente de partida e tensão no barramento (osciloscópio)</li>
+        <li>MOSFET com PWM · sensor de nível boia</li>
+        <li>Banco de dados + página web</li>
+        <li>Estrutura 3D estanque · bateria</li>
+        <li>Avaliação com usuários (SUS)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 13. CONCLUSAO -->
+<section class="slide end">
+  <div class="cover-face" id="endFace"></div>
+  <h3 class="title a" style="--i:0">Conclusão</h3>
+  <p class="concl a" style="--i:1">Interface afetiva, rega autônoma e operação eletricamente estável <b>cabem em um dispositivo de baixo custo</b>.</p>
+  <div class="kpis">
+    <div class="kpi a" style="--i:2"><b>100% → 10%</b><span>falhas no display</span></div>
+    <div class="kpi a" style="--i:3"><b>R$ 180</b><span>custo estimado</span></div>
+    <div class="kpi a" style="--i:4"><b>80%</b><span>alvo de rega atingido</span></div>
+  </div>
+</section>
+
+<!-- OBRIGADO -->
+<section class="slide end thanks-slide"><canvas id="confetti" width="1280" height="720"></canvas>
+  <div class="cover-face a" id="thanksFace" style="--i:0"></div>
+  <h2 class="thanks-big a" style="--i:1">Obrigado!</h2>
+  <p class="thanks a" style="--i:2">Perguntas? 🌱</p>
+  <p class="author a" style="--i:3">Disraeli Michelangelo Rafael da Costa Filho · IFPB, Campus Campina Grande</p>
+</section>
+
+<!-- 14. REFERENCIAS -->
+<section class="slide refs">
+  <h3 class="title a" style="--i:0">Referências</h3>
+  <ol class="reflist a" style="--i:1">
+    <li><b>ARVATTI, A. B. et al.</b> Sistema de irrigação inteligente baseado em IoT para agricultura urbana e cultivo doméstico. <i>Revista FT</i>, v. 30, n. 158, 2026.</li>
+    <li><b>BORGES, D. S.; FERREIRA, R. A.</b> Sistema IoT para monitoramento de características edáficas em vaso cultivados com plantas ornamentais. Trabalho de Graduação, FATEC Pompeia, 2025.</li>
+    <li><b>CAMARGO, L. S.; CAMARGO, M. S.; CAMARGO, S. S.</b> Smart irrigation: uma proposta para o uso eficiente da água em hortas escolares. In: Congreso Argentino de Agroinformática, Buenos Aires: SADIO, 2018.</li>
+    <li><b>COSTA FILHO, D. M. R.</b> FloraTech: vaso inteligente. GitHub.</li>
+    <li><b>KONG YI, M. N.</b> HyperPlant: interacción con plantas en espacios habitados inteligentes. Dissertação (Mestrado), Universidad de Buenos Aires, 2024.</li>
+    <li><b>LINS, A. P. et al.</b> iVaso: uma plataforma IoT inteligente como ferramenta lúdica para crianças. In: SBSC, 21. Porto Alegre: SBC, 2026. p. 94–106.</li>
+    <li><b>MACIEL, J. S. et al.</b> Implementação de sensor flexível em uma mão robótica utilizando IoT. <i>Revista SODEBRAS</i>, v. 18, n. 211, p. 14–20, 2023.</li>
+    <li><b>NOVAK, S. S.</b> Sistema de irrigação inteligente baseado em lógica fuzzy integrado com IoT para a cultura do tomate cereja. Dissertação (Mestrado), IF Goiano, 2025.</li>
+    <li><b>PLANTAGOTCHI.</b> Plantagotchi: AI smart planter. myplantagotchi.com.</li>
+    <li><b>POIANI, L. P.</b> Vaso para agricultura residencial utilizando tecnologia 3D de impressão com controle automático de umidade: Blynk IoT. TCC, UNESP Sorocaba, 2022.</li>
+    <li><b>SILVA, E. T. S. et al.</b> Desenvolvimento de um protótipo de um vaso de plantas inteligente. <i>Revista SODEBRAS</i>, v. 18, n. 211, p. 8–13, 2023.</li>
+    <li><b>SOUZA, K. M. et al.</b> Visão computacional aplicada à um protótipo de mão robótica utilizando IoT. <i>Revista SODEBRAS</i>, v. 18, n. 211, p. 21–26, 2023.</li>
+    <li><b>VIBEZY.</b> Vaso de plantas interativo Plantagotchi. Amazon Brasil.</li>
+  </ol>
+</section>
+
+</main>
+</div>
+
+<nav id="ui">
+  <button id="prev" aria-label="Anterior">‹</button>
+  <div id="dots"></div>
+  <button id="next" aria-label="Próximo">›</button>
+  <button id="fs" aria-label="Tela cheia">⛶</button>
+</nav>
+<div id="progress"><div></div></div>
+<script src="script.js"></script>
+</body>
+</html>
+
+
